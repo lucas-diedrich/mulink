@@ -288,7 +288,7 @@ From version `0.0.2` on, we support multihop traversals.
 > ![ Note ]
 > Work in progress
 
-Currently, no validation or constraints are enforced for the adjacency matrix/graph, except for the shape (must be equivalent to the number of features in the mudata object $p \times p$)
+Currently, no validation or constraints are enforced for the DAG adjacency matrix, except for the shape (must be equivalent to the number of features in the mudata object $p \times p$)
 
 ### Future constraints
 

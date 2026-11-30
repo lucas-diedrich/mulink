@@ -340,7 +340,7 @@ Globally:
 
 Per link:
 - MUST: Name of link-layer in pairwise-layer slot. Link names MUST be unique across the dataset.
-- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`"
+- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.  
 
 In the future:
 - OPTIONAL: Intended constraints of the graph structure (see [Future constraints](#future-constraints)) that can be validated by readers.

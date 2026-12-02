@@ -288,7 +288,7 @@ From version `0.0.2` on, we support multihop traversals.
 
 ### Constraints and validation
 
-The adjacency matrix must have the shape $p \times p$, where $p$ is the number of features in the mudata object. In addition, links are validated against two kinds of graph properties: structural rules that are part of the format, and optional constraints that a writer declares per link.
+The DAG adjacency matrix must have the shape $p \times p$, where $p$ is the number of features in the mudata object. In addition, links are validated against two kinds of graph properties: structural rules that are part of the format, and optional constraints that a writer declares per link.
 
 An edge is a non-zero entry of the adjacency matrix (see [Adjacency matrix](#adjacency-matrix)).
 
@@ -360,7 +360,7 @@ Globally:
 
 Per link:
 - MUST: Name of link-layer in pairwise-layer slot. Link names MUST be unique across the dataset.
-- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`"
+- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.
 - OPTIONAL: Intended constraints of the graph structure (see [Optional constraints](#optional-constraints)) that can be validated by readers.
 
 All fields are written explicitly, including unset fields as `None`. Readers therefore do not have to rely on the defaults of their own schema version to interpret a stored link.

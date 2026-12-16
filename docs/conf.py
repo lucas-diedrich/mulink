@@ -119,6 +119,7 @@ intersphinx_mapping = {
     "numpy": ("https://numpy.org/doc/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
     "mudata": ("https://mudata.readthedocs.io/stable/", None),
+    "scipy": ("https://docs.scipy.org/doc/scipy/", None),
 }
 
 # List of patterns, relative to source directory, that match files and
@@ -153,3 +154,30 @@ nitpick_ignore = [
     # you can add an exception to this list.
     ("py:class", "matplotlib.axes._axes.Axes"),
 ]
+
+
+# sphinx-autodoc-typehints renders annotations via `__module__`, which points to private
+# modules for some third-party classes. Their inventories only contain the public path.
+_QUALNAME_OVERRIDES = {
+    "scipy.sparse._csr.csr_array": "scipy.sparse.csr_array",
+}
+
+
+def _resolve_qualname_overrides(app, env, node, contnode):
+    from sphinx.ext.intersphinx import missing_reference
+
+    if (target := _QUALNAME_OVERRIDES.get(node.get("reftarget"))) is None:
+        return None
+    node["reftarget"] = target
+    return missing_reference(app, env, node, contnode)
+
+
+def setup(app):
+    """Register project-specific Sphinx event handlers
+
+    Parameters
+    ----------
+    app
+        The Sphinx application.
+    """
+    app.connect("missing-reference", _resolve_qualname_overrides, priority=400)

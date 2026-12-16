@@ -12,6 +12,19 @@
     basic.MuLink
 ```
 
+## Schema
+
+```{eval-rst}
+.. module:: mulink.schema
+.. currentmodule:: mulink
+
+.. autosummary::
+    :toctree: generated
+    :template: pydantic_model.rst
+
+    schema.LinkSchema
+```
+
 ## Querying
 
 ```{eval-rst}

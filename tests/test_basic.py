@@ -19,11 +19,11 @@ class TestAddLink:
         mdata.link.add_link(adj)  # type: ignore
 
         # varp
-        assert "feature_mapping" in mdata.varp
-        assert isinstance(mdata.varp["feature_mapping"], csr_array)
+        assert "link" in mdata.varp
+        assert isinstance(mdata.varp["link"], csr_array)
         # uns
         assert "mulink" in mdata.uns
-        assert "feature_mapping" in mdata.uns["mulink"]["links"]
+        assert "link" in mdata.uns["mulink"]["links"]
 
     def test_add_link__custom_key(self) -> None:
         rna = ad.AnnData(np.array([[1, 2]]))
@@ -38,15 +38,15 @@ class TestAddLink:
 
     def test__add_link__multiple_keys(self, simple_mudata) -> None:
         mdata = simple_mudata.copy()
-        assert "feature_mapping" in mdata.varp
-        assert "feature_mapping" in mdata.uns["mulink"]["links"]
+        assert "link" in mdata.varp
+        assert "link" in mdata.uns["mulink"]["links"]
 
         adj = csr_array(np.zeros(shape=(mdata.n_var, mdata.n_var)))
         mdata.link.add_link(adj, key="custom")  # type: ignore
 
         # Old keys are retained
-        assert "feature_mapping" in mdata.varp
-        assert "feature_mapping" in mdata.uns["mulink"]["links"]
+        assert "link" in mdata.varp
+        assert "link" in mdata.uns["mulink"]["links"]
         # New keys added
         assert "custom" in mdata.varp
         assert "custom" in mdata.uns["mulink"]["links"]
@@ -65,10 +65,10 @@ class TestAddLink:
         adj = csr_array(np.array([[0, 1], [0, 0]]))
         mdata.link.add_link(adj)  # type: ignore
 
-        assert "feature_mapping" in mdata.obsp
-        assert isinstance(mdata.obsp["feature_mapping"], csr_array)
-        assert "feature_mapping" not in mdata.varp
-        assert "feature_mapping" in mdata.uns["mulink"]["links"]
+        assert "link" in mdata.obsp
+        assert isinstance(mdata.obsp["link"], csr_array)
+        assert "link" not in mdata.varp
+        assert "link" in mdata.uns["mulink"]["links"]
 
 
 class TestLink:
@@ -88,12 +88,12 @@ class TestLink:
 
         assert_array_equal(result.index, simple_obs_mudata.obs_names)
         assert_array_equal(result.columns, simple_obs_mudata.obs_names)
-        np.testing.assert_array_equal(result.values, simple_obs_mudata.obsp["feature_mapping"].toarray())
+        np.testing.assert_array_equal(result.values, simple_obs_mudata.obsp["link"].toarray())
 
-    @pytest.mark.parametrize("key", [None, "feature_mapping"])
+    @pytest.mark.parametrize("key", [None, "link"])
     def test_values_match_adjacency(self, simple_mudata, key: str | None) -> None:
         result = simple_mudata.link.link(key=key)
-        expected = simple_mudata.varp["feature_mapping"].toarray()
+        expected = simple_mudata.varp["link"].toarray()
 
         np.testing.assert_array_equal(result.values, expected)
 
@@ -113,7 +113,7 @@ class TestLink:
 
 
 class TestMeta:
-    @pytest.mark.parametrize("key", [None, "feature_mapping"])
+    @pytest.mark.parametrize("key", [None, "link"])
     def test_returns_linkschema(self, simple_mudata, key: str | None) -> None:
         result = simple_mudata.link.meta(key=key)
 

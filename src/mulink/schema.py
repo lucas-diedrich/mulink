@@ -63,7 +63,9 @@ class MuLinkSchema(BaseModel):
     )
     links: dict[str, LinkSchema] = Field(
         ...,
-        description="Link definitions, corresponding to the link-name in the pairwise attribute (e.g. `mdata.varp`).",
+        description=(
+            "Link definitions, corresponding to the link-name in the pairwise attribute (`mdata.varp`/`mdata.obsp`)."
+        ),
     )
 
     def keys(self) -> KeysView[str]:

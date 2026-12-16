@@ -39,7 +39,7 @@ def test__generate_dag(
     assert n_nodes_per_level == expected_nodes_per_level
 
 
-@pytest.mark.parametrize("key", ["feature_mapping", "test"])
+@pytest.mark.parametrize("key", ["link", "test"])
 @pytest.mark.parametrize("n_obs", [5])
 @pytest.mark.parametrize("min_edges", [1, 2, 3])
 @pytest.mark.parametrize("n_vertices", [1, 3, 10])

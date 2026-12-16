@@ -38,7 +38,7 @@ def simple_mudata() -> md.MuData:
     )
 
     mlink = mulink.basic.MuLink(mdata)
-    mlink.add_link(adj, key="feature_mapping")
+    mlink.add_link(adj, key="link")
 
     return mlink._obj
 
@@ -68,7 +68,7 @@ def simple_obs_mudata() -> md.MuData:
     )
 
     mlink = mulink.basic.MuLink(mdata)
-    mlink.add_link(adj, key="feature_mapping")
+    mlink.add_link(adj, key="link")
 
     return mlink._obj
 
@@ -106,7 +106,7 @@ def n_to_m_mudata() -> md.MuData:
     )
 
     mlink = mulink.basic.MuLink(mdata)
-    mlink.add_link(adj, key="feature_mapping")
+    mlink.add_link(adj, key="link")
 
     return mlink._obj
 
@@ -137,6 +137,6 @@ def simple_hierarchical_mudata(request) -> md.MuData:
     adj = csr_array(np.array([[0, 1, 0], [0, 0, 1], [0, 0, 0]], dtype=request.param["linkage_dtype"]))
 
     mlink = mulink.basic.MuLink(mdata)
-    mlink.add_link(adj, key="feature_mapping")
+    mlink.add_link(adj, key="link")
 
     return mlink._obj

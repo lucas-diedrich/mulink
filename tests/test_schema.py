@@ -36,7 +36,7 @@ def adjacency_matrix(mdata) -> csr_matrix:
 def mdata_with_varp(mdata: md.MuData, adjacency_matrix: csr_matrix) -> md.MuData:
     """Create mdata with varp mapping"""
     _mdata = mdata.copy()
-    _mdata.varp["feature_mapping"] = adjacency_matrix
+    _mdata.varp["link"] = adjacency_matrix
 
     return _mdata
 
@@ -71,16 +71,16 @@ class TestMuLinkSchema:
 
     @pytest.fixture
     def links(self, link) -> dict[str, dict]:
-        return {"feature_mapping": link}
+        return {"link": link}
 
     @pytest.fixture
     def schema(self, links) -> MuLinkSchema:
         return MuLinkSchema(version=MULINK_SCHEMA_VERSION, links=links)
 
     def test_mulinkschema_dict_access(self, schema) -> None:
-        assert set(schema.keys()) == {"feature_mapping"}
-        assert "feature_mapping" in schema
-        assert schema["feature_mapping"] == LinkSchema(semantics="maps_to")
+        assert set(schema.keys()) == {"link"}
+        assert "link" in schema
+        assert schema["link"] == LinkSchema(semantics="maps_to")
 
     def test_mulinkschema_add_link__succeeds(self, schema) -> None:
         schema.add_link(key="new_link", link=LinkSchema(semantics="maps_to"))
@@ -89,7 +89,7 @@ class TestMuLinkSchema:
 
     def test_mulinkschema_add_link__fails_redundant_key(self, schema) -> None:
         with pytest.raises(ValueError, match="already taken"):
-            schema.add_link(key="feature_mapping", link=LinkSchema())
+            schema.add_link(key="link", link=LinkSchema())
 
     def test_validate_pkeys_exist__succeeds(self, schema, mdata_with_varp) -> None:
         schema.validate_pkeys_exist(mdata_with_varp)
@@ -100,8 +100,8 @@ class TestMuLinkSchema:
             for mod in ("mod1", "mod2")
         }
         mdata = md.MuData(mods, axis=1)
-        mdata.obsp["feature_mapping"] = csr_matrix(np.zeros((mdata.n_obs, mdata.n_obs)))
-        schema = MuLinkSchema(links={"feature_mapping": LinkSchema(), "missing_key": LinkSchema()})
+        mdata.obsp["link"] = csr_matrix(np.zeros((mdata.n_obs, mdata.n_obs)))
+        schema = MuLinkSchema(links={"link": LinkSchema(), "missing_key": LinkSchema()})
 
         with pytest.raises(KeyError, match=r"missing_key.*mdata\.obsp"):
             schema.validate_pkeys_exist(mdata)
@@ -163,8 +163,8 @@ class TestMuLinkSchema:
         [
             "incorrect_schema",
             {"key": "incorrect_schema"},
-            {"version": "1.0.0", "links": {"feature_mapping": {}}},
-            {"version": MULINK_SCHEMA_VERSION, "links": [{"key": "feature_mapping"}]},
+            {"version": "1.0.0", "links": {"link": {}}},
+            {"version": MULINK_SCHEMA_VERSION, "links": [{"key": "link"}]},
         ],
         ids=("string", "incorrect-dict", "wrong-version-schema", "list-of-links"),
     )

@@ -27,7 +27,7 @@ class PlotAccessor:
 
     def adjacency_matrix(
         self,
-        key: str = "feature_mapping",
+        key: str = "link",
         cmap=DEFAULT_CMAP,
         ax: mpl.axes.Axes = None,
         *,
@@ -63,7 +63,7 @@ class PlotAccessor:
 
     def graph(
         self,
-        key: str = "feature_mapping",
+        key: str = "link",
         pos: Callable[[nx.DiGraph], Any] | None = None,
         ax: mpl.axes.Axes = None,
         **kwargs,

@@ -16,6 +16,7 @@ class MuLink:
     """Link between modalities in mudata
 
     Links connect the elements of the non-shared axis of the MuData object:
+
         - variables (`.varp`) if observations are shared (`mdata.axis==0`)
         - observations (`.obsp`) if variables are shared (`mdata.axis == 1`)
 
@@ -28,8 +29,8 @@ class MuLink:
     def __init__(self, mdata: md.MuData) -> None:
         self._obj = mdata
 
-    def add_link(self, link: csr_array, *, key: str = "feature_mapping", **link_properties) -> None:
-        """Add a feature link to mudata
+    def add_link(self, link: csr_array, *, key: str = "link", **link_properties) -> None:
+        """Add a link to mudata
 
         Parameters
         ----------
@@ -131,7 +132,7 @@ class MuLink:
 
         See Also
         --------
-        :class:`mulink.plotting.QueryAccessor`
+        :class:`mulink.query.QueryAccessor`
         """
         from .query import QueryAccessor
 

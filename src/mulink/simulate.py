@@ -1,4 +1,4 @@
-"""Simulate artificial mudata with explicit feature relationship"""
+"""Simulate artificial mudata with explicit relationships between linked elements"""
 
 from itertools import product
 from typing import Literal
@@ -55,7 +55,7 @@ def _generate_dag(
     dag
         A directed acyclic graph
     n_nodes_per_level
-        Mapping between feature level and number of nodes in this level
+        Mapping between level and number of nodes in this level
     """
     rng = rng if rng is not None else np.random.default_rng()
 
@@ -113,7 +113,7 @@ def hierarchical_mudata(
     extra_edge_probability: float | None = 0.2,
     extra_edge_levels: list[int] | None = None,
     transitive_closure: bool = False,
-    key: str = "feature_mapping",
+    key: str = "link",
     random_state: int = 42,
 ) -> md.MuData:
     """Generate a mudata object with hierarchical relationship between the elements of its modalities
@@ -136,15 +136,15 @@ def hierarchical_mudata(
         Minimum number of vertices between adjacent levels
     extra_edge_probability
         Probability of adding an additional edge between vertices of adjacent levels.
-        If `None`, the feature relationship between different levels is represented by a tree.
-        This means that a feature from level n+1 maps to exactly one feature in level n
+        If `None`, the relationship between linked elements of different levels is represented by a tree.
+        This means that a linked element from level n+1 maps to exactly one linked element in level n
     extra_edge_levels
         Constrain the addition of extra edges to these levels of the final mudata object (starting at 0).
-        Must not contain the highest level, as these features do not contain additional connections.
+        Must not contain the highest level, as these linked elements do not contain additional connections.
     transitive_closure
-        Whether to return a graph where features that are indirectly linked are connected with an
+        Whether to return a graph where linked elements that are indirectly linked are connected with an
         explicit edge.
-        For example, for the feature mapping A --> B --> C, the connection A --> C will also be added
+        For example, for the mapping A --> B --> C, the connection A --> C will also be added
     key
         Name of the link in the `.varp` (`axis=0`) or `.obsp` (`axis=1`) attribute of the returned
         :class:`mudata.MuData` object

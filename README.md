@@ -22,7 +22,7 @@ from scipy.sparse import csr_matrix
 # minimal example
 mdata = mulink.simulate.hierarchical_mudata(n_mod=3)
 assert isinstance(mdata, md.MuData)
-assert "feature_mapping" in mdata.varp.keys()
+assert "link" in mdata.varp.keys()
 assert hasattr(mdata, "link")
 
 # add linkage matrix

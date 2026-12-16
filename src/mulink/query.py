@@ -9,7 +9,7 @@ from scipy.sparse.csgraph import breadth_first_order
 
 
 def get_descendants(vertices: int | Iterable[int], adjacency_matrix: csr_matrix) -> np.ndarray:
-    """Get all descendants for a feature or a list of features
+    """Get all descendants for a linked element or a list of linked elements
 
     Descendants represent vertices that can be reached from a node along the
     edge directionality.
@@ -42,7 +42,7 @@ def get_descendants(vertices: int | Iterable[int], adjacency_matrix: csr_matrix)
 
 
 def get_ancestors(vertices: int | Iterable[int], adjacency_matrix: csr_matrix) -> np.ndarray:
-    """Get all ancestors for a feature or a list of features
+    """Get all ancestors for a linked element or a list of linked elements
 
     A direct ancestors represents a vertix that can be reached from a node against the
     edge directionality.
@@ -77,7 +77,7 @@ def filter_modality_members(vertices: Iterable[int], varmap: Mapping, mods: Iter
     vertices
         Global integer position of vertix in mdata object
     varmap
-        mudata varmap
+        Modality map of the linked axis, i.e. `mdata.varmap` (`mdata.axis == 0`) or `mdata.obsmap` (`mdata.axis == 1`)
     modalities
         Modalities to consider
 
@@ -92,7 +92,7 @@ def filter_modality_members(vertices: Iterable[int], varmap: Mapping, mods: Iter
 
 
 def _raise_on_missing(indexer: np.ndarray, labels: list[str]) -> None:
-    """Raise informative error if a feature is missing
+    """Raise informative error if a linked element is missing
 
     Parameters
     ----------
@@ -127,14 +127,16 @@ class QueryAccessor:
         query_func: Callable[[np.ndarray, csr_matrix], np.ndarray],
         features: str | list[str],
         *,
-        key: str = "feature_mapping",
+        key: str = "link",
         include_self: bool = True,
         mods: str | list[str] | None = None,
     ) -> md.MuData:
-        adjacency_matrix = self._mdata.varp[key]
+        axis = self._link._axis
+        adjacency_matrix = self._link._get_link(key)
+        names = axis.get_names(self._mdata)
 
         features = [features] if isinstance(features, str) else features
-        query_indices = self._mdata.var_names.get_indexer(features)
+        query_indices = names.get_indexer(features)
 
         _raise_on_missing(indexer=query_indices, labels=features)
 
@@ -145,30 +147,32 @@ class QueryAccessor:
 
         if mods is not None:
             mods = [mods] if isinstance(mods, str) else mods
-            result_indices = filter_modality_members(vertices=result_indices, varmap=self._mdata.varmap, mods=mods)
+            result_indices = filter_modality_members(
+                vertices=result_indices, varmap=axis.get_modality_map(self._mdata), mods=mods
+            )
 
-        return self._mdata[:, self._mdata.var_names[result_indices]]
+        return self._mdata[axis.slicer(names[result_indices])]
 
     def descendants(
         self,
         features: str | list[str],
         *,
-        key: str = "feature_mapping",
+        key: str = "link",
         include_self: bool = True,
         include_mods: str | list[str] | None = None,
     ) -> md.MuData:
-        """Get descendants of features
+        """Get descendants of linked elements
 
         Parameters
         ----------
         features
-            Features to query for
+            Linked elements to query for, i.e. variables (`mdata.axis == 0`) or observations (`mdata.axis == 1`)
         key
-            Key in `mdata.varm` that represents the mulink graph
+            Name of the link in `mdata.varp`/`mdata.obsp` that represents the mulink graph
         include_self
-            Whether to include the query features in the results.
+            Whether to include the queried linked elements in the results.
         include_mods
-            Only include features from the provided `mdata.mods` in the results.
+            Only include linked elements from the provided `mdata.mods` in the results.
             If `None`, includes members of all modalities.
 
 
@@ -191,22 +195,22 @@ class QueryAccessor:
         self,
         features: str | list[str],
         *,
-        key: str = "feature_mapping",
+        key: str = "link",
         include_self: bool = True,
         include_mods: str | list[str] | None = None,
     ) -> md.MuData:
-        """Get ancestors of features
+        """Get ancestors of linked elements
 
         Parameters
         ----------
         features
-            Features to query for
+            Linked elements to query for, i.e. variables (`mdata.axis == 0`) or observations (`mdata.axis == 1`)
         key
-            Key in `mdata.varm` that represents the mulink graph
+            Name of the link in `mdata.varp`/`mdata.obsp` that represents the mulink graph
         include_self
-            Whether to include the query features in the results.
+            Whether to include the queried linked elements in the results.
         include_mods
-            Only include features from the provided `mdata.mods` in the results.
+            Only include linked elements from the provided `mdata.mods` in the results.
             If `None`, includes members of all modalities.
 
         Examples

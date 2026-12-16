@@ -7,15 +7,18 @@ import pandas as pd
 from mudata import register_mudata_namespace
 from scipy.sparse import csr_array
 
+from mulink._axis import LinkAxis, link_axis
 from mulink.schema import LinkSchema, MuLinkSchema
-
-_MULINK_SUPPORTED_AXES = (0,)
-"""Supported axis of mudata objects"""
 
 
 @register_mudata_namespace("link")
 class MuLink:
     """Link between modalities in mudata
+
+    Links connect the elements of the non-shared axis of the MuData object:
+
+        - variables (`.varp`) if observations are shared (`mdata.axis==0`)
+        - observations (`.obsp`) if variables are shared (`mdata.axis == 1`)
 
     Functionalities are extended via accessors:
 
@@ -26,23 +29,30 @@ class MuLink:
     def __init__(self, mdata: md.MuData) -> None:
         self._obj = mdata
 
-    def add_link(self, link: csr_array, *, key: str = "feature_mapping", **link_properties) -> None:
-        """Add a feature link to mudata
+    def add_link(self, link: csr_array, *, key: str = "link", **link_properties) -> None:
+        """Add a link to mudata
 
         Parameters
         ----------
         link
             Adjacency matrix defining the link graph
         key
-            Name of slot in `mudata.varp`.
+            Name of slot in mudata pairwise attribute
+
+                - ``varp`` (`mdata.axis == 0`)
+                - ``obsp`` (`mdata.axis == 1`)
+
         link_properties
             Annotation of link.
             Passed to :class:`mulink.schema.LinkSchema` and added to `mdata.uns["mulink"]`
-        """
-        if self._obj.axis not in (_MULINK_SUPPORTED_AXES):
-            raise NotImplementedError(f"Shared axis {self._obj.axis} in mudata object is not supported.")
 
+        Raises
+        ------
+        NotImplementedError
+            If the shared axis of the MuData object does not support links.
+        """
         annotation = LinkSchema(**link_properties)
+        link = csr_array(link)
 
         if self._obj.uns.get(MuLinkSchema._MULINK_KEY) is None:
             schema = MuLinkSchema(links={key: annotation})
@@ -50,11 +60,11 @@ class MuLink:
             schema = MuLinkSchema.from_mudata(self._obj)
             schema.add_link(key=key, link=annotation)
 
-        self._obj.varp[key] = csr_array(link)
+        self._axis.get_pairwise(self._obj)[key] = link
         schema.to_mudata(mdata=self._obj)
 
     def link(self, key: str | None = None) -> pd.DataFrame:
-        """Returns the feature mapping matrix of the current object
+        """Returns the link matrix of the current object, indexed by the names of the linked axis
 
         Parameters
         ----------
@@ -67,8 +77,9 @@ class MuLink:
             If `key` is `None` and the object does not contain exactly one link.
         """
         key = self._resolve_key(key)
-        matrix = self._obj.varp[key]
-        return pd.DataFrame.sparse.from_spmatrix(matrix, index=self._obj.var_names, columns=self._obj.var_names).astype(
+        matrix = self._get_link(key)
+        names = self._axis.get_names(self._obj)
+        return pd.DataFrame.sparse.from_spmatrix(matrix, index=names, columns=names).astype(
             pd.SparseDtype(matrix.dtype, fill_value=0)
         )
 
@@ -98,6 +109,13 @@ class MuLink:
         """Names of available keys in object"""
         return MuLinkSchema.from_mudata(self._obj).keys()
 
+    @property
+    def _axis(self) -> LinkAxis:
+        return link_axis(self._obj)
+
+    def _get_link(self, key: str) -> csr_array:
+        return self._axis.get_pairwise(self._obj)[key]
+
     def _resolve_key(self, key: str | None) -> str:
         if key is not None:
             return key
@@ -110,14 +128,24 @@ class MuLink:
 
     @property
     def query(self):
-        """Querying functionality"""
+        """Querying functionality
+
+        See Also
+        --------
+        :class:`mulink.query.QueryAccessor`
+        """
         from .query import QueryAccessor
 
         return QueryAccessor(self)
 
     @property
     def pl(self):
-        """Plotting functionality"""
+        """Plotting functionality
+
+        See Also
+        --------
+        :class:`mulink.plotting.PlotAccessor`
+        """
         from .plotting import PlotAccessor
 
         return PlotAccessor(self)

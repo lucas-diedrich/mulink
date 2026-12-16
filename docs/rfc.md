@@ -195,7 +195,7 @@ We store the adjacency matrix of the graph that encodes the feature mapping as c
 
 #### Multiple link types
 
-Per default, we store the feature mapping matrix under the key `mdata.varp["feature_mapping"]`.
+Per default, we store the link matrix under the key `mdata.varp["link"]` (`mdata.obsp["link"]` if `mdata.axis == 1`).
 Natively, multiple link types can be supported by using a custom key via the `key` parameter in the respective functions.
 
 If only explicit mappings between a subset of modalities are desired, the rest of the adjacency matrix can be intentionally set to zeros/be left uninitialized.
@@ -340,7 +340,7 @@ Globally:
 
 Per link:
 - MUST: Name of link-layer in pairwise-layer slot. Link names MUST be unique across the dataset.
-- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.  
+- OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.
 
 In the future:
 - OPTIONAL: Intended constraints of the graph structure (see [Future constraints](#future-constraints)) that can be validated by readers.

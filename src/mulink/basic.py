@@ -9,10 +9,6 @@ from scipy.sparse import csr_array
 
 from mulink._axis import LinkAxis, link_axis
 from mulink.schema import LinkSchema, MuLinkSchema
-from mulink.validate import validate_link
-
-_MULINK_SUPPORTED_AXES = (0,)
-"""Supported axis of mudata objects"""
 
 
 @register_mudata_namespace("link")
@@ -48,7 +44,7 @@ class MuLink:
         link_properties
             Annotation of link.
             Passed to :class:`mulink.schema.LinkSchema` and added to `mdata.uns["mulink"]`
-        
+
         Raises
         ------
         NotImplementedError

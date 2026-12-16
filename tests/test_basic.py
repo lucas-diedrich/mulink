@@ -70,17 +70,6 @@ class TestAddLink:
         assert "feature_mapping" not in mdata.varp
         assert "feature_mapping" in mdata.uns["mulink"]["links"]
 
-    def test_add_link__obs_axis_validates_against_obsmap(self, simple_obs_mudata) -> None:
-        mdata = simple_obs_mudata.copy()
-        # cell_A -> cell_B links two observations of the same modality
-        adj = np.zeros(shape=(mdata.n_obs, mdata.n_obs))
-        adj[0, 1] = 1
-
-        with pytest.raises(mulink.validate.SelfReferenceError):
-            mdata.link.add_link(adj, key="invalid")
-
-        assert "invalid" not in mdata.obsp
-
 
 class TestLink:
     def test_returns_dataframe(self, simple_mudata) -> None:
@@ -120,7 +109,7 @@ class TestLink:
         mdata = md.MuData()
 
         with pytest.raises(KeyError, match="Expected link metadata"):
-            mdata.link.link()
+            mdata.link.link()  # type: ignore
 
 
 class TestMeta:

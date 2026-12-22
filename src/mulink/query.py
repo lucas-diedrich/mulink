@@ -4,11 +4,11 @@ from collections.abc import Callable, Iterable, Mapping
 
 import mudata as md
 import numpy as np
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 from scipy.sparse.csgraph import breadth_first_order
 
 
-def get_descendants(vertices: int | Iterable[int], adjacency_matrix: csr_matrix) -> np.ndarray:
+def get_descendants(vertices: int | Iterable[int], adjacency_matrix: csr_array) -> np.ndarray:
     """Get all descendants for a linked element or a list of linked elements
 
     Descendants represent vertices that can be reached from a node along the
@@ -41,7 +41,7 @@ def get_descendants(vertices: int | Iterable[int], adjacency_matrix: csr_matrix)
     return np.unique(descendants)
 
 
-def get_ancestors(vertices: int | Iterable[int], adjacency_matrix: csr_matrix) -> np.ndarray:
+def get_ancestors(vertices: int | Iterable[int], adjacency_matrix: csr_array) -> np.ndarray:
     """Get all ancestors for a linked element or a list of linked elements
 
     A direct ancestors represents a vertix that can be reached from a node against the
@@ -57,7 +57,7 @@ def get_ancestors(vertices: int | Iterable[int], adjacency_matrix: csr_matrix) -
     # scipy converts to CSR in `breadth_first_order`, so this prevents repetitive conversions
     # Exclude self (first node in results as results represent a tree)
     # This is necessary to allow for the option to exclude self from queries
-    inverted_adjacency_matrix = csr_matrix(adjacency_matrix.T)
+    inverted_adjacency_matrix = csr_array(adjacency_matrix.T)
     ancestors = np.concatenate(
         [
             breadth_first_order(inverted_adjacency_matrix, i_start=vertix, directed=True, return_predecessors=False)[1:]
@@ -124,7 +124,7 @@ class QueryAccessor:
 
     def _query(
         self,
-        query_func: Callable[[np.ndarray, csr_matrix], np.ndarray],
+        query_func: Callable[[np.ndarray, csr_array], np.ndarray],
         features: str | list[str],
         *,
         key: str = "link",

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from pydantic import ValidationError
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 
 from mulink.schema import MULINK_SCHEMA_VERSION, LinkSchema, MuLinkSchema
 
@@ -26,14 +26,14 @@ def mdata() -> md.MuData:
 
 
 @pytest.fixture
-def adjacency_matrix(mdata) -> csr_matrix:
+def adjacency_matrix(mdata) -> csr_array:
     """Minimal adjacency matrix for mudata object with no connections"""
 
-    return csr_matrix(np.zeros(shape=(mdata.n_vars, mdata.n_vars)))
+    return csr_array(np.zeros(shape=(mdata.n_vars, mdata.n_vars)))
 
 
 @pytest.fixture
-def mdata_with_varp(mdata: md.MuData, adjacency_matrix: csr_matrix) -> md.MuData:
+def mdata_with_varp(mdata: md.MuData, adjacency_matrix: csr_array) -> md.MuData:
     """Create mdata with varp mapping"""
     _mdata = mdata.copy()
     _mdata.varp["link"] = adjacency_matrix
@@ -100,7 +100,7 @@ class TestMuLinkSchema:
             for mod in ("mod1", "mod2")
         }
         mdata = md.MuData(mods, axis=1)
-        mdata.obsp["link"] = csr_matrix(np.zeros((mdata.n_obs, mdata.n_obs)))
+        mdata.obsp["link"] = csr_array(np.zeros((mdata.n_obs, mdata.n_obs)))
         schema = MuLinkSchema(links={"link": LinkSchema(), "missing_key": LinkSchema()})
 
         with pytest.raises(KeyError, match=r"missing_key.*mdata\.obsp"):

@@ -17,7 +17,7 @@ Links between modalities in mudata
 ```python
 import mudata as md
 import mulink  # registers the `link` namespace on mudata
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 
 # minimal example
 mdata = mulink.simulate.hierarchical_mudata(n_mod=3)
@@ -26,7 +26,7 @@ assert "link" in mdata.varp.keys()
 assert hasattr(mdata, "link")
 
 # add linkage matrix
-mdata.link.add_link(csr_matrix(...))
+mdata.link.add_link(csr_array(...))
 
 # querying
 mdata.link.query.descendants("mod0-0")

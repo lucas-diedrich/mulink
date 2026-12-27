@@ -3,7 +3,6 @@
 import anndata as ad
 import mudata as md
 import numpy as np
-import pandas as pd
 import pytest
 from pydantic import ValidationError
 from scipy.sparse import csr_array
@@ -12,7 +11,7 @@ from mulink.schema import MULINK_SCHEMA_VERSION, LinkSchema, MuLinkSchema
 
 
 @pytest.fixture
-def mdata() -> md.MuData:
+def mdata_var() -> md.MuData:
     """Minimal mudata object"""
 
     modalities = [
@@ -20,23 +19,53 @@ def mdata() -> md.MuData:
         {"name": "mod1", "shape": (3, 4)},
         {"name": "mod3", "shape": (3, 6)},
     ]
-    mdata = md.MuData({mod["name"]: ad.AnnData(X=np.zeros(shape=mod["shape"])) for mod in modalities})
+    mdata = md.MuData({mod["name"]: ad.AnnData(X=np.zeros(shape=mod["shape"])) for mod in modalities}, axis=0)
     mdata.var_names_make_unique()
     return mdata
 
 
 @pytest.fixture
-def adjacency_matrix(mdata) -> csr_array:
-    """Minimal adjacency matrix for mudata object with no connections"""
+def mdata_obs() -> md.MuData:
+    """Minimal mudata object"""
 
-    return csr_array(np.zeros(shape=(mdata.n_vars, mdata.n_vars)))
+    modalities = [
+        {"name": "mod1", "shape": (5, 6)},
+        {"name": "mod1", "shape": (10, 6)},
+        {"name": "mod3", "shape": (15, 6)},
+    ]
+    mdata = md.MuData({mod["name"]: ad.AnnData(X=np.zeros(shape=mod["shape"])) for mod in modalities}, axis=1)
+    mdata.obs_names_make_unique()
+    return mdata
 
 
 @pytest.fixture
-def mdata_with_varp(mdata: md.MuData, adjacency_matrix: csr_array) -> md.MuData:
+def adjacency_matrix_var(mdata_var) -> csr_array:
+    """Minimal adjacency matrix for mudata object with no connections"""
+
+    return csr_array(np.zeros(shape=(mdata_var.n_vars, mdata_var.n_vars)))
+
+
+@pytest.fixture
+def adjacency_matrix_obs(mdata_obs) -> csr_array:
+    """Minimal adjacency matrix for mudata object with no connections"""
+
+    return csr_array(np.zeros(shape=(mdata_obs.n_obs, mdata_obs.n_obs)))
+
+
+@pytest.fixture
+def mdata_with_varp(mdata_var: md.MuData, adjacency_matrix_var: csr_array) -> md.MuData:
     """Create mdata with varp mapping"""
-    _mdata = mdata.copy()
-    _mdata.varp["link"] = adjacency_matrix
+    _mdata = mdata_var.copy()
+    _mdata.varp["link"] = adjacency_matrix_var
+
+    return _mdata
+
+
+@pytest.fixture
+def mdata_with_obsp(mdata_obs: md.MuData, adjacency_matrix_obs: csr_array) -> md.MuData:
+    """Create mdata with varp mapping"""
+    _mdata = mdata_obs.copy()
+    _mdata.obsp["link"] = adjacency_matrix_obs
 
     return _mdata
 
@@ -44,8 +73,9 @@ def mdata_with_varp(mdata: md.MuData, adjacency_matrix: csr_array) -> md.MuData:
 class TestLinkSchema:
     """Test LinkSchema"""
 
+    @pytest.mark.parametrize("axis_input", [{"axis": "obs"}, {"axis": "var"}])
     @pytest.mark.parametrize(
-        "_input",
+        "semantics_input",
         [
             {"semantics": "aggregates_to"},
             {"semantics": None},
@@ -53,14 +83,19 @@ class TestLinkSchema:
         ],
         ids=("complete", "none_semantics", "missing_semantics"),
     )
-    def test_linkschema_validate__succeeds(self, _input) -> None:
-        LinkSchema.model_validate(_input)
+    def test_linkschema_validate__succeeds(self, axis_input, semantics_input) -> None:
+        LinkSchema.model_validate({**axis_input, **semantics_input})
 
 
 class TestMuLinkSchema:
     """Test MuLinkSchema"""
 
-    @pytest.fixture(params=[{"semantics": "maps_to"}])
+    @pytest.fixture(
+        params=[
+            {"axis": "var", "semantics": "maps_to"},
+            {"axis": "var", "semantics": None},
+        ]
+    )
     def correct_link_schema(self, request):
         """Correct schema"""
         return request.param
@@ -77,37 +112,39 @@ class TestMuLinkSchema:
     def schema(self, links) -> MuLinkSchema:
         return MuLinkSchema(version=MULINK_SCHEMA_VERSION, links=links)
 
-    def test_mulinkschema_dict_access(self, schema) -> None:
+    def test_mulinkschema_dict_access(self, schema, correct_link_schema) -> None:
         assert set(schema.keys()) == {"link"}
         assert "link" in schema
-        assert schema["link"] == LinkSchema(semantics="maps_to")
+        assert schema["link"] == LinkSchema(**correct_link_schema)
 
-    def test_mulinkschema_add_link__succeeds(self, schema) -> None:
-        schema.add_link(key="new_link", link=LinkSchema(semantics="maps_to"))
+    @pytest.mark.parametrize("axis", ["obs", "var"])
+    @pytest.mark.parametrize("semantics", ["maps_to", "aggregates_to", None])
+    def test_mulinkschema_add_link__succeeds(self, schema, axis, semantics) -> None:
+        schema.add_link(key="new_link", link=LinkSchema(axis=axis, semantics=semantics))
 
-        assert schema["new_link"].semantics == "maps_to"
+        assert schema["new_link"].axis == axis
+        assert schema["new_link"].semantics == semantics
 
-    def test_mulinkschema_add_link__fails_redundant_key(self, schema) -> None:
+    @pytest.mark.parametrize("axis", ["obs", "var"])
+    def test_mulinkschema_add_link__fails_redundant_key(self, schema, axis) -> None:
         with pytest.raises(ValueError, match="already taken"):
-            schema.add_link(key="link", link=LinkSchema())
+            schema.add_link(key="link", link=LinkSchema(axis=axis))
 
-    def test_validate_pkeys_exist__succeeds(self, schema, mdata_with_varp) -> None:
-        schema.validate_pkeys_exist(mdata_with_varp)
+    @pytest.mark.parametrize("axis", ["var", "obs"], ids=["var", "obs"])
+    def test_validate_pkeys_exist__succeeds(self, schema, axis, request) -> None:
+        mdata = request.getfixturevalue(f"mdata_with_{axis}p")
+        schema.validate_pkeys_exist(mdata)
 
-    def test_validate_pkeys_exist__obs_axis(self) -> None:
-        mods = {
-            mod: ad.AnnData(X=np.zeros((2, 3)), obs=pd.DataFrame(index=[f"{mod}-0", f"{mod}-1"]))
-            for mod in ("mod1", "mod2")
-        }
-        mdata = md.MuData(mods, axis=1)
-        mdata.obsp["link"] = csr_array(np.zeros((mdata.n_obs, mdata.n_obs)))
-        schema = MuLinkSchema(links={"link": LinkSchema(), "missing_key": LinkSchema()})
+    def test_validate_pkeys_exist__obs_axis(self, mdata_with_obsp) -> None:
+
+        schema = MuLinkSchema(links={"link": LinkSchema(axis="obs"), "missing_key": LinkSchema(axis="obs")})
 
         with pytest.raises(KeyError, match=r"missing_key.*mdata\.obsp"):
-            schema.validate_pkeys_exist(mdata)
+            schema.validate_pkeys_exist(mdata_with_obsp)
 
-    def test_validate_pkeys_exist__fails_missing_pkey(self, mdata_with_varp) -> None:
-        schema = MuLinkSchema(links={"missing_key": LinkSchema()})
+    @pytest.mark.parametrize("axis", ["var"])
+    def test_validate_pkeys_exist__fails_missing_pkey(self, mdata_with_varp, axis) -> None:
+        schema = MuLinkSchema(links={"missing_key": LinkSchema(axis=axis)})
 
         with pytest.raises(KeyError, match="missing_key"):
             schema.validate_pkeys_exist(mdata_with_varp)
@@ -142,21 +179,24 @@ class TestMuLinkSchema:
         with pytest.raises(ValidationError):
             MuLinkSchema.model_validate({"version": MULINK_SCHEMA_VERSION, "links": link})
 
-    def test_mulinkschema_from_mudata__succeeds(self, mdata_with_varp, links) -> None:
-        mdata = mdata_with_varp.copy()
+    @pytest.mark.parametrize("axis", ["var", "obs"], ids=["var", "obs"])
+    def test_mulinkschema_from_mudata__succeeds(self, request, axis, links) -> None:
+        mdata = request.getfixturevalue(f"mdata_with_{axis}p")
 
         schema = MuLinkSchema(version=MULINK_SCHEMA_VERSION, links=links)
-        mdata.uns["mulink"] = schema.model_dump(mode="json")
+        mdata.uns["mulink"] = schema.model_dump(mode="python")
 
         inferred_schema = MuLinkSchema.from_mudata(mdata)
 
         assert schema == inferred_schema
 
-    def test_mulinkschema_from_mudata__missing_key(self, mdata_with_varp) -> None:
+    @pytest.mark.parametrize("axis", ["var", "obs"], ids=["var", "obs"])
+    def test_mulinkschema_from_mudata__missing_key(self, axis, request) -> None:
         """No mulink metadata available"""
+        mdata = request.getfixturevalue(f"mdata_with_{axis}p")
 
         with pytest.raises(KeyError, match="key does not exist"):
-            MuLinkSchema.from_mudata(mdata_with_varp)
+            MuLinkSchema.from_mudata(mdata)
 
     @pytest.mark.parametrize(
         "link_metadata",

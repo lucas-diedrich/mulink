@@ -340,7 +340,7 @@ Globally:
 
 Per link:
 - MUST: Name of link-layer in pairwise-layer slot. Link names MUST be unique across the dataset.
-- MUST: Axis along the link acts ("obs", "var"), which must be an axis that _is not_ shared across modalities. The axis argument is necessary if none of the axes are shared (`mdata.axis==-2`) to make the link assignment identifiable.
+- MUST: Axis along which the link acts ("obs", "var"), which must be an axis that _is not_ shared across modalities. The axis argument is necessary if none of the axes are shared (`mdata.axis==-2`) to make the link assignment identifiable.
 - OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.
 
 In the future:
@@ -360,7 +360,7 @@ In the planned constraints field (see [Future constraints](#future-constraints))
 The metadata schema is versioned according to the [`SchemVer`](https://snowplow.io/blog/introducing-schemaver-for-semantic-versioning-of-schemas) convention. Every change of the schema results in a new version and unknown versions are rejected.
 | Version | Changes |
 |---|---|
-| `1-0-0` | Initial schema: per-link `semantics`. |
+| `1-0-0` | Initial schema: per-link `axis`, `semantics`. |
 
 ##### Links
 Links are stored as named entries in the `links` dictionary (see [@ilan-gold's comment](https://github.com/lucas-diedrich/mulink/issues/23#issuecomment-4500259184)).
@@ -369,7 +369,7 @@ Link names are unique in the dataset. The name is equivalent to the slot name in
 
 **Considered alternatives**
 
-- *Storing links as a list of records* (`[{"key": ..., "semantics": ...}, ...]`). This was the original proposal, but mudata/anndata cannot serialize a list of dictionaries in `uns` to `.h5mu`/`.zarr`.
+- *Storing links as a list of records* (`[{"key": ..., "axis": ..., "semantics": ...}, ...]`). This was the original proposal, but mudata/anndata cannot serialize a list of dictionaries in `uns` to `.h5mu`/`.zarr`.
 - *Separate dictionaries per axis* (`{"var": {...}, "obs": {...}}`). This would make names unique only within an axis. However, every lookup would then need both the name and the axis, and identical names on both axes are rarely useful and potentially confusing.
 
 ##### Examples
@@ -380,12 +380,15 @@ mdata.uns
         "version": "1-0-0",
         "links": {
             "feature_mapping_1": {
+                "axis": "var",
                 "semantics": "aggregates_to"
             },
             "feature_mapping_2": {
+                "axis": "var",
                 "semantics": None
             },
             "feature_mapping_3": {
+                "axis": "var",
                 "semantics": "maps_to"
             },
         }

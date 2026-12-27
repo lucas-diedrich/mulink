@@ -43,18 +43,10 @@ def supported_schema_version(version: str) -> str:
     return version
 
 
-def _mudata_axis(axis: str) -> Literal["obs", "var"]:
-    """Validate that passed axis is supported"""
-    if axis not in _MULINK_SUPPORTED_AXES:
-        raise ValueError(f"axis must be one of {_MULINK_SUPPORTED_AXES}, not {axis}")
-
-    return axis
-
-
 class LinkSchema(BaseModel):
     """Metadata of a single link"""
 
-    axis: Annotated[Literal["obs", "var"], AfterValidator(_mudata_axis)] = Field(
+    axis: Literal["obs", "var"] = Field(
         ..., description="Axis of MuData object to which the link applies. Either `obs` or `var`."
     )
     semantics: str | None = Field(default=None, description="Semantic meaning of link.")

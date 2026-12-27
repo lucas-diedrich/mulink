@@ -51,7 +51,7 @@ class MuLink:
         NotImplementedError
             If the shared axis of the MuData object does not support links.
         """
-        annotation = LinkSchema(**link_properties)
+        annotation = LinkSchema(axis=self._axis.axis_name, **link_properties)
         link = csr_array(link)
 
         if self._obj.uns.get(MuLinkSchema._MULINK_KEY) is None:

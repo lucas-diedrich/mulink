@@ -57,7 +57,7 @@ class LinkSchema(BaseModel):
     axis: Annotated[Literal["obs", "var"], AfterValidator(_mudata_axis)] = Field(
         ..., description="Axis of MuData object to which the link applies. Either `obs` or `var`."
     )
-    semantics: str | None = Field(None, description="Semantic meaning of link.")
+    semantics: str | None = Field(default=None, description="Semantic meaning of link.")
 
 
 class MuLinkSchema(BaseModel):
@@ -71,7 +71,7 @@ class MuLinkSchema(BaseModel):
     _MULINK_KEY: ClassVar = "mulink"
 
     version: Annotated[str, AfterValidator(supported_schema_version)] = Field(
-        MULINK_SCHEMA_VERSION,
+        default=MULINK_SCHEMA_VERSION,
         description="Version of schema",
         pattern=_MULINK_VERSION_REGEX,
     )

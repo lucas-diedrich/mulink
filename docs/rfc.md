@@ -340,6 +340,7 @@ Globally:
 
 Per link:
 - MUST: Name of link-layer in pairwise-layer slot. Link names MUST be unique across the dataset.
+- MUST: Axis along the link acts ("obs", "var"), which must be an axis that _is not_ shared across modalities. The axis argument is necessary if none of the axes are shared (`mdata.axis==-2`) to make the link assignment identifiable.
 - OPTIONAL: Semantics (meaning) of link, along the directionality of the edge (see [edge directionality convention](#adjacency-matrix)). An edge from node `u` to node `v` with semantics `s` implies: "`u` `s` `v`". This is a free-text field.
 
 In the future:
@@ -354,9 +355,6 @@ In the future:
 spans all features of all modalities, so the graph formally includes every modality and every pairwise mapping
 between them.
 In the planned constraints field (see [Future constraints](#future-constraints)), involved modalities will be included as *a statement of intent*, i.e. between which modalities edges are allowed. This expresses the writer's intent about which modalities edges are expected between; readers MAY validate the graph against it, but it is not required to interpret the link.
-
-*Axis of links.* Links between modalities are only meaningful on the non-shared axis of the MuData object: `.var` for `axis=0`, `.obs` for `axis=1`, and none for `axis=-1`, where both axes are shared (see [@ilia-kats' comment](https://github.com/lucas-diedrich/mulink/pull/42#discussion_r4654329103)). The axis of a link is therefore implied by the MuData object and is not stored. If mudata introduces a mode in which both axes are non-shared (e.g. `axis=-2`, see [scverse/mudata#111](https://github.com/scverse/mudata/issues/111#issuecomment-4337758099)), a per-link axis field will be added as a backwards-compatible schema addition.
-
 
 ##### Versioning
 The metadata schema is versioned according to the [`SchemVer`](https://snowplow.io/blog/introducing-schemaver-for-semantic-versioning-of-schemas) convention. Every change of the schema results in a new version and unknown versions are rejected.

@@ -9,7 +9,7 @@ concatenated (see https://mudata.readthedocs.io/stable/notebooks/axes.html#axes-
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     import anndata as ad
@@ -22,10 +22,11 @@ if TYPE_CHECKING:
 class LinkAxis:
     """Attribute names of the MuData axis that holds links"""
 
-    axis: int
-    pairwise: str
-    names: str
-    modality_map: str
+    axis: Literal[0, 1]
+    axis_name: Literal["obs", "var"]
+    pairwise: Literal["obsp", "varp"]
+    names: Literal["obs_names", "var_names"]
+    modality_map: Literal["obsmap", "varmap"]
 
     def get_pairwise(self, mdata: "md.MuData") -> Mapping[str, Any]:
         """Pairwise attribute (`.varp`/`.obsp`) that stores the link matrices"""
@@ -45,8 +46,8 @@ class LinkAxis:
 
 
 _LINK_AXES: dict[int, LinkAxis] = {
-    0: LinkAxis(axis=0, pairwise="varp", names="var_names", modality_map="varmap"),
-    1: LinkAxis(axis=1, pairwise="obsp", names="obs_names", modality_map="obsmap"),
+    0: LinkAxis(axis=0, axis_name="var", pairwise="varp", names="var_names", modality_map="varmap"),
+    1: LinkAxis(axis=1, axis_name="obs", pairwise="obsp", names="obs_names", modality_map="obsmap"),
 }
 
 

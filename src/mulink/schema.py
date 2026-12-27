@@ -23,9 +23,6 @@ MULINK_SCHEMA_VERSION: str = "1-0-0"
 _SUPPORTED_SCHEMA_VERSIONS: frozenset[str] = frozenset({MULINK_SCHEMA_VERSION})
 """Schema versions this version of mulink can read"""
 
-_MULINK_SUPPORTED_AXES = ("obs", "var")
-"""Supported axes in mulink"""
-
 
 def supported_schema_version(version: str) -> str:
     """Validate that a schema version can be read by this version of mulink

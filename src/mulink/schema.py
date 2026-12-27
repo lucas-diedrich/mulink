@@ -1,5 +1,5 @@
 from collections.abc import KeysView
-from typing import TYPE_CHECKING, Annotated, ClassVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -23,6 +23,9 @@ MULINK_SCHEMA_VERSION: str = "1-0-0"
 _SUPPORTED_SCHEMA_VERSIONS: frozenset[str] = frozenset({MULINK_SCHEMA_VERSION})
 """Schema versions this version of mulink can read"""
 
+_MULINK_SUPPORTED_AXES = ("obs", "var")
+"""Supported axes in mulink"""
+
 
 def supported_schema_version(version: str) -> str:
     """Validate that a schema version can be read by this version of mulink
@@ -40,9 +43,20 @@ def supported_schema_version(version: str) -> str:
     return version
 
 
+def _mudata_axis(axis: str) -> Literal["obs", "var"]:
+    """Validate that passed axis is supported"""
+    if axis not in _MULINK_SUPPORTED_AXES:
+        raise ValueError(f"axis must be one of {_MULINK_SUPPORTED_AXES}, not {axis}")
+
+    return axis
+
+
 class LinkSchema(BaseModel):
     """Metadata of a single link"""
 
+    axis: Annotated[Literal["obs", "var"], AfterValidator(_mudata_axis)] = Field(
+        ..., description="Axis of MuData object to which the link applies. Either `obs` or `var`."
+    )
     semantics: str | None = Field(None, description="Semantic meaning of link.")
 
 

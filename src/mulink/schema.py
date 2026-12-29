@@ -82,7 +82,7 @@ class MuLinkSchema(BaseModel):
         return key in self.links
 
     def validate_pkeys(self, mdata: "md.MuData") -> None:
-        """Validate that every link exists in the pairwise attribute of the linked axis (`mdata.varp`/`mdata.obsp`)
+        """Validate that every link is correctly represented in the pairwise attribute of the linked axis (`mdata.varp`/`mdata.obsp`)
 
         Raises
         ------

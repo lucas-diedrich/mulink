@@ -81,13 +81,15 @@ class MuLinkSchema(BaseModel):
     def __contains__(self, key: str) -> bool:
         return key in self.links
 
-    def validate_pkeys_exist(self, mdata: "md.MuData") -> None:
+    def validate_pkeys(self, mdata: "md.MuData") -> None:
         """Validate that every link exists in the pairwise attribute of the linked axis (`mdata.varp`/`mdata.obsp`)
 
         Raises
         ------
         KeyError
             If a link name is missing in the pairwise attribute.
+        ValueError
+            The link maps to the wrong axis.
         NotImplementedError
             If the shared axis of the MuData object does not support links.
         """
@@ -95,7 +97,11 @@ class MuLinkSchema(BaseModel):
         # but derived from `mdata.axis`.
         axis = link_axis(mdata)
         pairwise = axis.get_pairwise(mdata)
-        for key in self.links:
+        for key, link in self.links.items():
+            if link.axis != axis.axis_name:
+                raise ValueError(
+                    f"Link `{key}` maps to axis `{link.axis}`, but only `{axis.axis_name}` is supported for mdata with `axis={mdata.axis}`"
+                )
             if key not in pairwise:
                 raise KeyError(f"Link `{key}` does not exist in `mdata.{axis.pairwise}`")
 
@@ -121,7 +127,7 @@ class MuLinkSchema(BaseModel):
 
     def to_mudata(self, mdata: "md.MuData") -> None:
         """Add model to mudata object inplace"""
-        self.validate_pkeys_exist(mdata)
+        self.validate_pkeys(mdata)
 
         mdata.uns[self._MULINK_KEY] = self.model_dump(mode="json")
 

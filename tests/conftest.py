@@ -24,7 +24,7 @@ def simple_mudata() -> md.MuData:
     prot.var_names = ["prot_C", "prot_D"]
     prot.obs_names = ["cell_1", "cell_2"]
 
-    mdata = md.MuData({"rna": rna, "prot": prot})
+    mdata = md.MuData({"rna": rna, "prot": prot}, axis=0)
     # var_names: [gene_A, gene_B, prot_C, prot_D]
     adj = csr_array(
         np.array(

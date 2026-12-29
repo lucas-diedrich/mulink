@@ -119,9 +119,12 @@ class TestMeta:
 
         assert isinstance(result, mulink.schema.LinkSchema)
 
-    def test_meta_schema_matches_expectations(self, simple_mudata) -> None:
-        result = simple_mudata.link.meta().model_dump(mode="json")
-        expected = mulink.schema.LinkSchema(semantics=None).model_dump(mode="json")
+    @pytest.mark.parametrize(("fixture", "axis"), [("simple_mudata", "var"), ("simple_obs_mudata", "obs")])
+    def test_meta_schema_matches_expectations(self, request, fixture, axis) -> None:
+        mdata = request.getfixturevalue(fixture)
+
+        result = mdata.link.meta().model_dump(mode="json")
+        expected = mulink.schema.LinkSchema(axis=axis, semantics=None).model_dump(mode="json")
 
         assert result == expected
 

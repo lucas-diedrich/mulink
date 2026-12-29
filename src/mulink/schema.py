@@ -1,5 +1,5 @@
 from collections.abc import KeysView
-from typing import TYPE_CHECKING, Annotated, ClassVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -43,7 +43,10 @@ def supported_schema_version(version: str) -> str:
 class LinkSchema(BaseModel):
     """Metadata of a single link"""
 
-    semantics: str | None = Field(None, description="Semantic meaning of link.")
+    axis: Literal["obs", "var"] = Field(
+        ..., description="Axis of MuData object to which the link applies. Either `obs` or `var`."
+    )
+    semantics: str | None = Field(default=None, description="Semantic meaning of link.")
 
 
 class MuLinkSchema(BaseModel):
@@ -57,7 +60,7 @@ class MuLinkSchema(BaseModel):
     _MULINK_KEY: ClassVar = "mulink"
 
     version: Annotated[str, AfterValidator(supported_schema_version)] = Field(
-        MULINK_SCHEMA_VERSION,
+        default=MULINK_SCHEMA_VERSION,
         description="Version of schema",
         pattern=_MULINK_VERSION_REGEX,
     )
@@ -78,13 +81,15 @@ class MuLinkSchema(BaseModel):
     def __contains__(self, key: str) -> bool:
         return key in self.links
 
-    def validate_pkeys_exist(self, mdata: "md.MuData") -> None:
-        """Validate that every link exists in the pairwise attribute of the linked axis (`mdata.varp`/`mdata.obsp`)
+    def validate_pkeys(self, mdata: "md.MuData") -> None:
+        """Validate that every link is correctly represented in the pairwise attribute of the linked axis (`mdata.varp`/`mdata.obsp`)
 
         Raises
         ------
         KeyError
             If a link name is missing in the pairwise attribute.
+        ValueError
+            The link maps to the wrong axis.
         NotImplementedError
             If the shared axis of the MuData object does not support links.
         """
@@ -92,7 +97,11 @@ class MuLinkSchema(BaseModel):
         # but derived from `mdata.axis`.
         axis = link_axis(mdata)
         pairwise = axis.get_pairwise(mdata)
-        for key in self.links:
+        for key, link in self.links.items():
+            if link.axis != axis.axis_name:
+                raise ValueError(
+                    f"Link `{key}` maps to axis `{link.axis}`, but only `{axis.axis_name}` is supported for mdata with `axis={mdata.axis}`"
+                )
             if key not in pairwise:
                 raise KeyError(f"Link `{key}` does not exist in `mdata.{axis.pairwise}`")
 
@@ -118,7 +127,7 @@ class MuLinkSchema(BaseModel):
 
     def to_mudata(self, mdata: "md.MuData") -> None:
         """Add model to mudata object inplace"""
-        self.validate_pkeys_exist(mdata)
+        self.validate_pkeys(mdata)
 
         mdata.uns[self._MULINK_KEY] = self.model_dump(mode="json")
 

@@ -74,14 +74,23 @@ class TestMuLinkSchema:
         with pytest.raises(ValueError, match="already taken"):
             schema.add_link(key="link", link=LinkSchema(**link))
 
-    def test_validate_pkeys_exist__succeeds(self, schema, mdata) -> None:
-        schema.validate_pkeys_exist(mdata)
+    def test_validate_pkeys__succeeds(self, schema, mdata) -> None:
+        schema.validate_pkeys(mdata)
 
-    def test_validate_pkeys_exist__fails_missing_pkey(self, mdata, axis, link) -> None:
+    def test_validate_pkeys__fails_missing_pkey(self, mdata, axis, link) -> None:
         schema = MuLinkSchema(links={"link": link, "missing_key": link})
 
         with pytest.raises(KeyError, match=rf"missing_key.*mdata\.{axis}p"):
-            schema.validate_pkeys_exist(mdata)
+            schema.validate_pkeys(mdata)
+
+    def test_validate_pkeys__fails_wrong_axis(self, mdata, axis) -> None:
+        # Create link that maps to wrong axis
+        wrong_axis_link = {"axis": "var" if axis == "obs" else "obs", "semantics": "maps_to"}
+
+        schema = MuLinkSchema(links={"link": LinkSchema(**wrong_axis_link)})
+
+        with pytest.raises(ValueError, match="Link `link` maps to axis"):
+            schema.validate_pkeys(mdata)
 
     @pytest.mark.parametrize(
         "version",
